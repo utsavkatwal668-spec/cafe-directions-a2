@@ -1,35 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Café and Directions Lessons</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <style>
-/* Layout: lesson-plan binder: level tabs on top, a 50-minute timeline bar, stage list, then a "watch for" panel */
 :root{
   --bg:#f6f7f4; --surface:#ffffff; --fg:#1d2420; --muted:#5d6862; --line:#dde2dc;
-  --a1:#2f7d5b; --a2:#2b62a3; --b1:#a2442f; --b2:#6b3fa0; --accent:var(--a1); --tint:#e7f1ec;
+  --a1:#2f7d5b; --a2:#2b62a3; --b1:#a2442f; --accent:var(--a1); --tint:#e7f1ec;
+  --ok:#2f7d5b; --bad:#b3382c;
   --display:"Fraunces",Georgia,serif; --body:"Atkinson Hyperlegible",system-ui,sans-serif;
+  color-scheme:light;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+@media (prefers-color-scheme:dark){:root{
   --bg:#141917; --surface:#1c2320; --fg:#e8ede9; --muted:#9aa69f; --line:#2e3833;
-  --a1:#6cc39b; --a2:#7aa8e6; --b1:#e88a72; --b2:#b796e6; --tint:#22302a; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#141917; --surface:#1c2320; --fg:#e8ede9; --muted:#9aa69f; --line:#2e3833;
-  --a1:#6cc39b; --a2:#7aa8e6; --b1:#e88a72; --b2:#b796e6; --tint:#22302a; color-scheme:dark}
-body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.55}
-.wrap{max-width:900px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:24px}
+  --a1:#6cc39b; --a2:#7aa8e6; --b1:#e88a72; --tint:#22302a; --ok:#6cc39b; --bad:#f08a7e; color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.55}
+.wrap{max-width:1100px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:24px}
 h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
 h1{font-size:clamp(1.8rem,5vw,2.6rem)}
 .sub{color:var(--muted);margin:6px 0 0;max-width:62ch}
-.tabs{display:flex;gap:8px;flex-wrap:wrap}
-.tab{font:inherit;font-weight:700;border:2px solid var(--line);background:var(--surface);color:var(--fg);padding:10px 16px;border-radius:10px;cursor:pointer;display:flex;gap:10px;align-items:baseline}
+.sub-tabs,.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{font:inherit;font-weight:700;border:2px solid var(--line);background:var(--surface);color:var(--fg);padding:10px 16px;border-radius:10px;cursor:pointer;display:flex;gap:10px;align-items:baseline;text-decoration:none;min-height:44px}
 .tab small{font-weight:400;color:var(--muted)}
 .tab[aria-selected="true"]{border-color:var(--accent);background:var(--tint)}
-.tab:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.stab{font:inherit;font-weight:700;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:7px 13px;font-size:.92rem;border-radius:10px;cursor:pointer;display:flex;gap:10px;align-items:baseline}
+.stab[aria-selected="true"]{border-color:var(--accent);background:var(--tint)}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .lvl{display:grid;gap:20px}
 .head{display:grid;gap:6px}
 .badge{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--accent)}
 .meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-.meta div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.meta div,.card-box{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
 .meta b{display:block;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
 .bar{display:flex;height:34px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
 .bar span{display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;color:var(--bg);background:var(--accent);border-right:2px solid var(--bg);white-space:nowrap;overflow:hidden}
@@ -40,76 +46,258 @@ h1{font-size:clamp(1.8rem,5vw,2.6rem)}
 .time small{display:block;color:var(--muted);font-weight:400}
 .stage h3{font-size:1.1rem;margin-bottom:4px}
 .stage p{margin:0;min-width:0}
-.stage.zhs{grid-template-columns:88px 1fr minmax(180px,240px)}
-.zh{border-left:3px solid var(--accent);background:var(--tint);border-radius:6px;padding:8px 10px;font-size:.95rem;line-height:1.6;min-width:0}
-.zh b{display:block;font-size:.72rem;letter-spacing:.06em;color:var(--muted)}
-.wz{display:block;color:var(--muted);font-size:.92rem}
 .ex{display:block;margin-top:6px;padding:6px 10px;background:var(--tint);border-radius:6px;font-style:italic}
-.why{margin-top:10px;border:1px dashed var(--accent);border-radius:8px;padding:8px 12px}
-.why summary{cursor:pointer;font-weight:700;color:var(--accent)}
-.why ul{margin:8px 0 2px;padding-left:1.1em;display:grid;gap:10px}
 .watch{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:10px;padding:16px 18px}
-.watch h2{font-size:1.25rem;margin-bottom:8px}
+.watch h2,.sec h2{font-size:1.25rem;margin-bottom:8px}
 .watch ul{margin:0;padding-left:1.2em;display:grid;gap:6px}
 .wrong{text-decoration:line-through;color:var(--muted)}
-.foot{color:var(--muted);font-size:.9rem}
-@media (max-width:700px){.stage.zhs{grid-template-columns:88px 1fr}.stage.zhs .zh{grid-column:1/-1}}
-@media (max-width:520px){.stage,.stage.zhs{grid-template-columns:1fr;gap:4px}.bar span{font-size:0}}
-@media (prefers-reduced-motion:no-preference){.tab{transition:background .15s,border-color .15s}}
+.foot,.hint{color:var(--muted);font-size:.9rem}
+.hint{margin:0 0 12px}
+.lay{display:grid;gap:16px}
+@media (min-width:860px){.lay{grid-template-columns:190px minmax(0,1fr);align-items:start}.lay .sub-tabs{flex-direction:column;position:sticky;top:16px}.lay .stab{justify-content:flex-start;text-align:left}}
+.pyi{font-style:normal;color:var(--accent);font-weight:700}
+/* vocab */
+.vtools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{font:inherit;font-size:.85rem;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:5px 12px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.cat{margin:16px 0 8px;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.vc{font:inherit;text-align:left;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;min-height:84px;display:grid;align-content:start;gap:2px}
+.vc:hover{border-color:var(--accent)}
+.vc .en{font-weight:700;font-size:1.05rem}
+.vc{grid-template-columns:minmax(0,1fr) auto;column-gap:10px}
+.vc .en{grid-column:1}
+.vc .zh{color:var(--accent);font-weight:700;grid-column:2;grid-row:1 / span 2;text-align:right;font-size:1.15rem;line-height:1.25}
+.vc .pyn{display:block;font-weight:400;font-size:.85rem;color:var(--fg)}
+.vc .eg,.vc .tap{grid-column:1 / -1}
+#vb.nozh .zh{visibility:hidden}
+.vc .eg{font-size:.85rem;color:var(--muted);font-style:italic}
+.vc:not(.open) .eg{display:none}
+.vc.open{background:var(--tint);border-color:var(--accent)}
+.vc .tap{font-size:.75rem;color:var(--muted)}
+.vc.open .tap{display:none}
+/* quiz */
+.q{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:10px}
+.q p{margin:0 0 8px;font-weight:700}
+.q .n{color:var(--accent);margin-right:6px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{font:inherit;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:8px;padding:6px 14px;cursor:pointer}
+.opt.right{background:var(--ok);color:var(--bg);border-color:var(--ok)}
+.opt.no{border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.opt:disabled{cursor:default}
+.why{margin-top:8px;font-size:.9rem;color:var(--muted)}
+.score{position:sticky;bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--surface);border:2px solid var(--accent);border-radius:10px;padding:10px 14px;font-weight:700}
+.btn{font:inherit;font-weight:700;background:var(--accent);color:var(--bg);border:0;border-radius:8px;padding:8px 14px;cursor:pointer}
+.stage.zhs{grid-template-columns:88px 1fr minmax(170px,230px)}
+.zhn{border-left:3px solid var(--accent);background:var(--tint);border-radius:6px;padding:8px 10px;font-size:.95rem;line-height:1.6;min-width:0}
+.zhn b{display:block;font-size:.72rem;letter-spacing:.06em;color:var(--muted)}
+.wz{display:block;color:var(--muted);font-size:.92rem}
+.gwhy{margin:8px 0 4px;border:1px dashed var(--accent);border-radius:8px;padding:8px 12px;font-size:.95rem}
+.gwhy summary{cursor:pointer;font-weight:700;color:var(--accent)}
+.gwhy ul{margin:8px 0 2px;padding-left:1.1em;display:grid;gap:10px}
+.gwhy p{margin:6px 0 2px}
+.rs{display:block;font-size:.88rem;color:var(--muted);margin-top:3px}
+.rs::before{content:"Why: ";font-weight:700;color:var(--accent)}
+@media (max-width:1000px){.stage.zhs{grid-template-columns:88px 1fr}.stage.zhs .zhn{grid-column:1/-1}}
+@media (max-width:520px){.stage.zhs{grid-template-columns:1fr}}
+/* exercises */
+.exs{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+.exs h3{font-size:1.1rem;margin-bottom:2px}
+.exs ol{margin:10px 0 0;padding-left:1.4em;display:grid;gap:10px}
+.exs input{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 8px;width:min(100%,260px)}
+.exs input.full{width:100%}
+.exs input.ok{border-color:var(--ok);outline:1px solid var(--ok)}
+.exs input.x{border-color:var(--bad);outline:1px solid var(--bad)}
+.fb{font-size:.85rem;margin-left:6px}
+.fb.ok{color:var(--ok)} .fb.x{color:var(--bad)}
+.row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.mcols{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.mcols div{display:grid;gap:6px;align-content:start}
+.word{font:inherit;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:8px;padding:6px 10px;cursor:pointer;text-align:left}
+.word.sel{border-color:var(--accent);background:var(--tint)}
+.word.done{background:var(--ok);color:var(--bg);border-color:var(--ok);cursor:default}
+.word.bad{border-color:var(--bad)}
+.ord .pool,.ord .ans{display:flex;flex-wrap:wrap;gap:6px;min-height:38px;padding:6px;border-radius:8px}
+.ord .ans{border:1px dashed var(--line);margin-top:6px}
+.ord .ans.ok{border:1px solid var(--ok)} .ord .ans.x{border:1px solid var(--bad)}
+/* practice */
+.pstep{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:10px;padding:14px;margin-bottom:14px}
+.pstep h3{font-size:1.1rem;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pstep h3 small{font-family:var(--body);font-size:.85rem;color:var(--accent)}
+.passage{background:var(--tint);border-radius:8px;padding:12px 14px;margin:10px 0;white-space:pre-line}
+.dlg p{margin:4px 0}
+.prompts{margin:10px 0 0;padding-left:1.4em;display:grid;gap:8px}
+.model{display:block;margin-top:4px;font-size:.9rem;color:var(--muted);font-style:italic}
+textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;width:100%;min-height:110px;margin-top:8px}
+.wc{font-size:.85rem;color:var(--muted)}
+.play{font:inherit;border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:6px;padding:2px 8px;cursor:pointer;margin-right:6px}
+.timer{font-variant-numeric:tabular-nums;font-weight:700}
+/* variations */
+.var{display:grid;gap:10px}
+.var details{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.var summary{cursor:pointer;font-weight:700}
+.var summary small{font-weight:400;color:var(--muted);margin-left:6px}
+.var details p,.var details ul{margin:8px 0 0}
+@media (max-width:520px){.stage{grid-template-columns:1fr;gap:4px}.bar span{font-size:0}.grid{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:no-preference){.vc,.opt,.stab{transition:background .15s,border-color .15s}}
 </style>
-
-
+</head>
+<body>
 <div class="wrap">
   <header>
     <h1>At the café &amp; giving directions</h1>
-    <p class="sub">Today's A2 class, 2 hours. The first hour is about ordering at a café; after the 10-minute break, the second hour is asking for and giving directions. Chinese notes sit beside each stage.</p>
+    <p class="sub">An A2 class of 2 hours: ordering at a café, then asking for and giving directions. Use the menu to open the lesson plan, the vocabulary bank with Chinese and pinyin, self-checking exercises with the reason behind each grammar point, a 1-hour practice session, a quiz and extra activities.</p>
   </header>
 
-
+  
   <main id="out"></main>
 
-  <p class="foot">Running short on time? Cut the stage just before the wrap-up. Have extra time? Run the map role-play a second time with new start points.</p>
+  <p class="foot">Running short on time? Cut the stage just before the wrap-up. Have extra time? Use an activity from Variations.</p>
 </div>
 
 <script>
-const L={
-a2:{c:"--a2",name:"A2 · Elementary",title:"Café orders and asking the way",
-goal:"Students can order with options and changes, ask about what is on the menu, and give multi-step directions with landmarks.",
-mat:"Café menu with options (milk, sugar, sizes); dialogue script; a town map with street names; direction cards with start and end points.",
-st:[
-[0,8,"Warm-up","“What's your favourite café drink? How often do you go to cafés?” Pairs ask and answer, then report about their partner.","She goes to a café twice a week.","热身：你最喜欢喝什么？多久去一次咖啡馆？<br>汇报同伴的回答，注意 she goes 加 -es。"],
-[8,18,"Vocabulary","with / without milk, sugar, ice; oat milk; extra shot; decaf; a slice of; a bottle of; the bill; receipt; to pay by card / phone.","","with / without = 加 / 不加<br>oat milk 燕麦奶 · extra shot 加一份浓缩<br>decaf 低因咖啡 · the bill 账单<br>pay by phone 手机支付"],
-[18,30,"Grammar","Some and any: Do you have any…? / I'd like some… Polite changes: Could I have it without sugar? Could I get…?","Do you have any cakes without nuts? / Could I have a latte with oat milk, please?","some 用于肯定句和请求<br>any 用于疑问句和否定句<br>Could I have…? = 我可以要……吗？（比 can 更礼貌）",[["some in requests and offers","We use “some” when we ask for something and expect the answer “yes”. In a café you expect them to have milk, so “I'd like some milk” sounds natural and friendly.","请求时用 some，因为你觉得对方会说“有”。"],["any in real questions and negatives","We use “any” when we really don't know the answer, or after “not”. “Do you have any cakes without nuts?” means maybe yes, maybe no.","真的不知道有没有时，疑问句和否定句用 any。"],["Could I…? and not Can I…? or I want…","“Could” is the past form of “can”. English uses past forms to sound less direct, so the request feels softer. “I want a latte” is correct grammar but sounds like an order to a stranger.","could 是 can 的过去式，听起来更委婉；I want 对陌生人太直接。"],["I'd like = I would like","“Would” makes a wish sound polite. It means the same as “I want”, but it is the normal form in shops and cafés.","I'd like 和 I want 意思一样，但更礼貌。"],["without + noun","“Without” already means “not with”, so the verb stays positive: “a latte without sugar”, not “a latte don't have sugar”.","without 本身就是否定，后面直接加名词。"]]],
-[30,40,"Listening","Café dialogue with a problem: the wrong drink arrives. Students note what was ordered, what came, and what the customer says.","","听力：顾客拿错了饮料。记下点了什么、拿到了什么、顾客怎么说。"],
-[40,57,"Role-play","Groups of 3: barista, customer, friend. The customer orders for two people with one change each, then finds a mistake and asks politely to fix it.","Sorry, I asked for no sugar. Could you change it, please?","三人一组角色扮演：给两个人点单，每杯有一个特殊要求，然后礼貌地指出错误。"],
-[57,60,"Check","Quick quiz: teacher says a direct order; students make it polite.","","老师说直接的句子，学生改成礼貌的说法。"],
-[60,70,"Break","Ten-minute break.","","休息 10 分钟。"],
-[70,80,"Vocabulary","on the corner, at the end of the street, cross the road, take the second left, traffic lights, roundabout, crossroads, it's on your left.","","on the corner 在拐角<br>cross the road 过马路<br>take the second left 第二个路口左转<br>traffic lights 红绿灯 · crossroads 十字路口"],
-[80,90,"Grammar","Imperatives in a sequence with first, then, after that. Prepositions of place: in front of, behind, on the corner of.","First, go straight on. Then take the second right. The bank is on the corner of King Street.","指路用祈使句：直接用动词开头<br>first 首先 · then 然后 · after that 之后",[["Imperatives (Go, Turn, Take, Cross)","Directions use the verb with no subject, because the listener needs short, clear steps. It is not rude here: “Turn left” is an instruction, not an order. Add “please” only when you ask a favour, not when you help someone.","指路用动词开头的祈使句，因为简短清楚；这里不算不礼貌。"],["first, then, after that","The steps happen in order, and the listener can't see a map. These words show where one step ends and the next one starts.","顺序词告诉对方每一步的先后。"],["Ordinal numbers (the second left)","You are counting streets in order, not saying how many. So it is “the second left”, not “two left”, and it always takes “the”.","数的是第几个路口，所以用序数词，前面加 the。"],["on the left, on the corner, at the end","“On” is for a side or a surface (on the left, on the corner). “At” is for one exact point (at the traffic lights, at the end of the street). “In” is for inside a space (in the park).","on 表示在某一边，at 表示某个点，in 表示在里面。"],["It's on your left","“It's” starts the last sentence because the place is already known. “Your” makes it clear from the walker's side, not the speaker's side.","用 your 是从走路的人的方向来说。"]]],
-[90,108,"Info gap","Pairs, two maps with different places missing. Students ask and give directions to find and label the missing places.","Excuse me, how do I get to the library?","信息差活动：两人的地图缺少不同的地方，互相问路，补全地图。<br>How do I get to…? = ……怎么走？"],
-[108,115,"Error review","Mistakes from the activities on the board without names; teams race to correct them.","","改错比赛。"],
-[115,120,"Wrap-up","Homework: write directions from the school to your favourite café (60 words).","","作业：写一段从学校到你最喜欢的咖啡馆的指路说明（60 词）。"]],
-w:[["“any” in requests","I'd like any milk","I'd like some milk","请求时用 some"],
-["Ordinal numbers","take the two left","take the second left","用序数词：second, third"],
-["Direction verbs missing","You straight, left","Go straight on, then turn left","每一步都要有动词"],
-["“on” vs “in” the street","in the left","on the left","在左边是 on the left"],
-["“Could” sounds pushy without rising tone","","Practise polite intonation","礼貌的请求语调要轻一点、往上扬"]]}
-};
-const out=document.getElementById("out"),tabs=[];
-const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
-function show(k){
-  if(!L[k])k="a2";const d=L[k];
-  document.documentElement.style.setProperty("--accent",`var(${d.c})`);
-  tabs.forEach(t=>t.setAttribute("aria-selected",t.dataset.l===k));
+const L={a2:{"c":"--a2","name":"A2 · Elementary","title":"Café orders and asking the way","goal":"Students can order with options and changes, ask about what is on the menu, and give multi-step directions with landmarks.","mat":"Café menu with options (milk, sugar, sizes); dialogue script; a town map with street names; direction cards with start and end points.","st":[[0,8,"Warm-up","“What's your favourite café drink? How often do you go to cafés?” Pairs ask and answer, then report about their partner.","She goes to a café twice a week.","热身：你最喜欢喝什么？多久去一次咖啡馆？<br>汇报同伴的回答，注意 she goes 加 -es。"],[8,18,"Vocabulary","with / without milk, sugar, ice; oat milk; extra shot; decaf; a slice of; a bottle of; the bill; receipt; to pay by card / phone.","","with / without = 加 / 不加<br>oat milk 燕麦奶 · extra shot 加一份浓缩<br>decaf 低因咖啡 · the bill 账单<br>pay by phone 手机支付"],[18,30,"Grammar","Some and any: Do you have any…? / I'd like some… Polite changes: Could I have it without sugar? Could I get…?","Do you have any cakes without nuts? / Could I have a latte with oat milk, please?","some 用于肯定句和请求<br>any 用于疑问句和否定句<br>Could I have…? = 我可以要……吗？（比 can 更礼貌）",[["some in requests and offers","We use “some” when we ask for something and expect the answer “yes”. In a café you expect them to have milk, so “I'd like some milk” sounds natural and friendly.","请求时用 some，因为你觉得对方会说“有”。"],["any in real questions and negatives","We use “any” when we really don't know the answer, or after “not”. “Do you have any cakes without nuts?” means maybe yes, maybe no.","真的不知道有没有时，疑问句和否定句用 any。"],["Could I…? and not Can I…? or I want…","“Could” is the past form of “can”. English uses past forms to sound less direct, so the request feels softer. “I want a latte” is correct grammar but sounds like an order to a stranger.","could 是 can 的过去式，听起来更委婉；I want 对陌生人太直接。"],["I'd like = I would like","“Would” makes a wish sound polite. It means the same as “I want”, but it is the normal form in shops and cafés.","I'd like 和 I want 意思一样，但更礼貌。"],["without + noun","“Without” already means “not with”, so the verb stays positive: “a latte without sugar”, not “a latte don't have sugar”.","without 本身就是否定，后面直接加名词。"]]],[30,40,"Listening","Café dialogue with a problem: the wrong drink arrives. Students note what was ordered, what came, and what the customer says.","","听力：顾客拿错了饮料。记下点了什么、拿到了什么、顾客怎么说。"],[40,57,"Role-play","Groups of 3: barista, customer, friend. The customer orders for two people with one change each, then finds a mistake and asks politely to fix it.","Sorry, I asked for no sugar. Could you change it, please?","三人一组角色扮演：给两个人点单，每杯有一个特殊要求，然后礼貌地指出错误。"],[57,60,"Check","Quick quiz: teacher says a direct order; students make it polite.","","老师说直接的句子，学生改成礼貌的说法。"],[60,70,"Break","Ten-minute break.","","休息 10 分钟。"],[70,80,"Vocabulary","on the corner, at the end of the street, cross the road, take the second left, traffic lights, roundabout, crossroads, it's on your left.","","on the corner 在拐角<br>cross the road 过马路<br>take the second left 第二个路口左转<br>traffic lights 红绿灯 · crossroads 十字路口"],[80,90,"Grammar","Imperatives in a sequence with first, then, after that. Prepositions of place: in front of, behind, on the corner of.","First, go straight on. Then take the second right. The bank is on the corner of King Street.","指路用祈使句：直接用动词开头<br>first 首先 · then 然后 · after that 之后",[["Imperatives (Go, Turn, Take, Cross)","Directions use the verb with no subject, because the listener needs short, clear steps. It is not rude here: “Turn left” is an instruction, not an order. Add “please” only when you ask a favour, not when you help someone.","指路用动词开头的祈使句，因为简短清楚；这里不算不礼貌。"],["first, then, after that","The steps happen in order, and the listener can't see a map. These words show where one step ends and the next one starts.","顺序词告诉对方每一步的先后。"],["Ordinal numbers (the second left)","You are counting streets in order, not saying how many. So it is “the second left”, not “two left”, and it always takes “the”.","数的是第几个路口，所以用序数词，前面加 the。"],["on the left, on the corner, at the end","“On” is for a side or a surface (on the left, on the corner). “At” is for one exact point (at the traffic lights, at the end of the street). “In” is for inside a space (in the park).","on 表示在某一边，at 表示某个点，in 表示在里面。"],["It's on your left","“It's” starts the last sentence because the place is already known. “Your” makes it clear from the walker's side, not the speaker's side.","用 your 是从走路的人的方向来说。"]]],[90,108,"Info gap","Pairs, two maps with different places missing. Students ask and give directions to find and label the missing places.","Excuse me, how do I get to the library?","信息差活动：两人的地图缺少不同的地方，互相问路，补全地图。<br>How do I get to…? = ……怎么走？"],[108,115,"Error review","Mistakes from the activities on the board without names; teams race to correct them.","","改错比赛。"],[115,120,"Wrap-up","Homework: write directions from the school to your favourite café (60 words).","","作业：写一段从学校到你最喜欢的咖啡馆的指路说明（60 词）。"]],"w":[["“any” in requests","I'd like any milk","I'd like some milk","请求时用 some"],["Ordinal numbers","take the two left","take the second left","用序数词：second, third"],["Direction verbs missing","You straight, left","Go straight on, then turn left","每一步都要有动词"],["“on” vs “in” the street","in the left","on the left","在左边是 on the left"],["“Could” sounds pushy without rising tone","","Practise polite intonation","礼貌的请求语调要轻一点、往上扬"]],"vocab":[["Drinks and food",[["latte","拿铁","Could I have a latte with oat milk, please?","nátiě"],["black coffee","黑咖啡","He always drinks black coffee in the morning.","hēi kāfēi"],["iced tea","冰茶","I'd like an iced tea without sugar.","bīng chá"],["hot chocolate","热巧克力","A hot chocolate is perfect on a cold day.","rè qiǎokèlì"],["oat milk","燕麦奶","Do you have any oat milk?","yànmài nǎi"],["a slice of cake","一块蛋糕","Can I get a slice of chocolate cake?","yí kuài dàngāo"],["sandwich","三明治","I had a cheese sandwich for lunch.","sānmíngzhì"],["muffin","松饼","These blueberry muffins are fresh.","sōngbǐng"],["decaf","低因咖啡","Is this decaf? I can't sleep after normal coffee.","dī yīn kāfēi"],["extra shot","加一份浓缩","I'm tired today, so an extra shot, please.","jiā yí fèn nóngsuō"]]],["Ordering and paying",[["to order","点单","Are you ready to order?","diǎn dān"],["to have here","堂食","Is that to have here?","tángshí"],["to take away","外带","Two coffees to take away, please.","wàidài"],["with / without","加 / 不加","With milk but without sugar.","jiā / bù jiā"],["the bill","账单","Could we have the bill, please?","zhàngdān"],["receipt","收据","Would you like your receipt?","shōujù"],["to pay by card","刷卡","Can I pay by card?","shuā kǎ"],["to pay by phone","手机支付","Most people here pay by phone.","shǒujī zhīfù"],["change","零钱","Here's your change: five yuan.","língqián"],["queue","排队","There's a long queue at the counter.","páiduì"]]],["Places in town",[["traffic lights","红绿灯","Turn right at the traffic lights.","hónglǜdēng"],["crossroads","十字路口","Go straight on at the crossroads.","shízì lùkǒu"],["roundabout","环岛","Take the second exit at the roundabout.","huándǎo"],["corner","拐角","The café is on the corner.","guǎijiǎo"],["bridge","桥","Go over the bridge.","qiáo"],["library","图书馆","The library is opposite the park.","túshūguǎn"],["post office","邮局","Is there a post office near here?","yóujú"],["bus stop","公交车站","The bus stop is in front of the bank.","gōngjiāo chēzhàn"],["pharmacy","药店","The pharmacy is next to the supermarket.","yàodiàn"],["car park","停车场","There's a car park behind the station.","tíngchēchǎng"]]],["Giving directions",[["go straight on","直走","Go straight on for two minutes.","zhí zǒu"],["turn left / right","左转 / 右转","Turn left at the bank.","zuǒ zhuǎn / yòu zhuǎn"],["take the second left","第二个路口左转","Take the second left, not the first.","dì-èr gè lùkǒu zuǒ zhuǎn"],["cross the road","过马路","Cross the road at the traffic lights.","guò mǎlù"],["go past","经过","Go past the school and the church.","jīngguò"],["at the end of the street","在街的尽头","The station is at the end of the street.","zài jiē de jìntóu"],["on your left","在你的左边","The hotel is on your left.","zài nǐ de zuǒbian"],["opposite","在……对面","The café is opposite the cinema.","zài … duìmiàn"],["between","在……之间","It's between the bank and the post office.","zài … zhījiān"],["How do I get to…?","……怎么走？","Excuse me, how do I get to the library?","… zěnme zǒu?"]]]],"ex":[{"t":"gap","h":"1. some or any?","why":["We use “some” in positive sentences and in requests or offers, because we expect a “yes”. We use “any” in real questions and after “not”, because we don't know or the answer is “none”.","肯定句和请求用 some（期待对方说“有”）；疑问句和否定句用 any。"],"items":[["I'd like ___ milk in my tea, please.","some","A request: you expect them to have milk."],["Do you have ___ sandwiches without meat?","any","A real question: you don't know the answer."],["Sorry, we don't have ___ decaf today.","any","After “don't” we use any."],["Could I have ___ water, please?","some","“Could I have” is a request, so some."],["There aren't ___ free tables.","any","Negative sentence: aren't + any."],["Would you like ___ sugar?","some","An offer: we use some to sound welcoming."]]},{"t":"gap","h":"2. Polite requests: could, would or like","why":["“Could” and “would” are softer than “can” and “want”. English uses these past-looking forms to put distance between the speaker and the request, so it sounds less like an order.","could / would 比 can / want 更委婉，对陌生人更礼貌。"],"items":[["___ I have a latte, please?","Could|Can","Could is the polite way to ask for something."],["I'd ___ a slice of cake.","like","I'd like = I would like, the polite “I want”."],["___ you like anything else?","Would","Offers use Would you like…?"],["Could I have it ___ sugar? I'm on a diet.","without","without = not with; the verb stays positive."],["Can I pay ___ card?","by","We say pay by card / by phone, but pay in cash."],["Is that to have here or to take ___?","away","take away is a fixed phrase for food you carry out."]]},{"t":"match","h":"3. Match the café problem to the sentence","why":["Each sentence starts with “Sorry” or “Excuse me” and then says the problem. In English you soften a complaint first, then ask for the fix.","英语投诉时先说 Sorry 或 Excuse me，再说问题。"],"items":[["wrong drink","Sorry, I ordered a latte, not a tea."],["too cold","Excuse me, this coffee is a bit cold."],["sugar in it","Sorry, I asked for no sugar."],["wrong price","I think there's a mistake on the bill."],["no seat","Excuse me, is this seat free?"],["still waiting","Sorry, is my order ready yet?"]]},{"t":"gap","h":"4. Prepositions: on, at, in, next to, opposite, between","why":["“On” is for a side or surface (on the left, on the corner). “At” is for an exact point (at the lights, at the end). “In” is for inside a space (in the park). “Next to”, “opposite” and “between” say where one place is compared with another.","on 表示一边或表面，at 表示一个点，in 表示在里面。"],"items":[["The café is ___ the corner of King Street.","on","A corner is a spot on the street's edge: on the corner."],["Turn right ___ the traffic lights.","at","The lights are one exact point: at."],["The bank is ___ your left.","on","Left and right are sides: on your left."],["The post office is ___ the bank and the library.","between","Two places, one in the middle: between."],["The station is ___ the end of the road.","at","The end is a point: at the end."],["There's a nice café ___ the park, near the lake.","in","Inside the park's space: in."]]},{"t":"gap","h":"5. Directions: complete the instructions","why":["Directions use the imperative: the verb first, with no “you”. The listener needs short steps they can remember while walking. Ordinal numbers (first, second, third) count the streets in order.","指路用祈使句，动词开头，不加 you；数路口用序数词。"],"items":[["___ straight on for 200 metres.","Go","Imperative: verb first, no subject."],["___ left at the supermarket.","Turn","We turn left or right."],["Take the ___ right. (2nd)","second","Counting in order needs an ordinal number."],["___ the road at the crossing.","Cross","Cross = go from one side to the other."],["Go ___ the school; don't stop there.","past","go past = continue beyond a place."],["First go straight on, ___ turn left.","then","then shows the next step in order."]]},{"t":"order","h":"6. Put the words in order","why":["English word order is fixed: question word or polite verb first, then subject, then verb. In requests “please” usually goes at the end.","英语语序固定：疑问词或情态动词在前，please 一般放句尾。"],"items":["Could I have a small latte please?","Do you have any cakes without nuts?","How do I get to the station?","Take the second left after the bank.","The café is opposite the post office."]},{"t":"fix","h":"7. Correct the mistake","why":["These are the mistakes Chinese speakers make most often in this topic. Each one comes from translating word by word from Chinese.","这些都是按中文逐字翻译造成的常见错误。"],"items":[["I want a coffee, give me.","Could I have a coffee, please?|Can I have a coffee, please?|I'd like a coffee, please.","“Give me” sounds like an order. Use Could I have…?"],["I'd like any milk.","I'd like some milk.","A request takes some, not any."],["Take the two left.","Take the second left.","Counting streets in order needs an ordinal."],["The bank is in the left.","The bank is on the left.","Sides take on: on the left."],["You go straight, then you left.","Go straight on, then turn left.|Go straight, then turn left.","Every step needs a verb, and “left” is not a verb."],["Where is station?","Where is the station?","There is one station we both know, so use the."]]},{"t":"gap","h":"8. Dialogue: at the café, then finding the way","why":["A real conversation mixes everything: polite requests in the café, then imperatives and prepositions for the directions.","真实对话里会同时用到礼貌请求、祈使句和介词。"],"items":[["A: Hi, what can I ___ you? B: A cappuccino, please.","get","What can I get you? is the usual café greeting."],["A: Small, medium or ___? B: Medium.","large","Three sizes: small, medium, large."],["A: That's ¥28. B: Here you ___.","are","Here you are = fixed phrase when you give something."],["B: Excuse me, how do I ___ to the museum?","get","How do I get to…? asks for the route."],["A: Go straight on and ___ the second right.","take","We take a turning."],["A: It's ___ to the library. You can't miss it.","next","next to = beside."]]}],"quiz":[["Which is the most polite way to order?",["Give me a coffee.","I want coffee.","Could I have a coffee, please?"],2,"Could I…? with please is the polite form with strangers. 对陌生人用 Could I…? 最礼貌。"],["Do you have ___ tea without caffeine?",["some","any","a"],1,"A real question, so any. 真正的疑问句用 any。"],["I'd like ___ water, please.",["any","some","a"],1,"A request uses some. 请求用 some。"],["“To take away” means…",["to eat in the café","to carry the food out","to pay later"],1,"take away = 外带。"],["Can I pay ___ phone?",["by","with the","in"],0,"pay by card / by phone, pay in cash."],["The waiter brings the wrong drink. You say:",["This is wrong. Change it.","Sorry, I ordered a latte.","No! Not this!"],1,"Soften first with Sorry, then say the problem. 先说 Sorry 再说问题。"],["___ left at the traffic lights.",["Turn","Go","Take"],0,"We turn left; we take the second left."],["Take the ___ right.",["two","second","twice"],1,"Counting in order: second. 用序数词。"],["The bank is ___ the corner.",["in","at the","on"],2,"on the corner (of the street)."],["The café is ___ the bank and the school.",["between","opposite","next"],0,"Two places, so between. 在两者之间。"],["Which question asks for the route?",["Where do you go?","How do I get to the park?","What is the park?"],1,"How do I get to…? = ……怎么走？"],["“Go past the school” means…",["stop at the school","go into the school","continue beyond the school"],2,"go past = 经过，不停。"]],"pr":{"read":{"min":10,"title":"A new café in town","text":"Li Na moved to Manchester last month. On Saturday she wanted to try a café her classmate told her about, but she didn't know the way. She asked a man at the bus stop. “Go straight on, take the second left and cross the road at the traffic lights,” he said. “It's on the corner, opposite the library.”\nShe found it in ten minutes. The café was busy and there was a long queue. Li Na ordered a medium latte with oat milk and a slice of carrot cake. “To have here or take away?” asked the barista. “To have here, please,” she said, and paid by phone.\nWhen her drink came, it was a tea, not a latte! “Sorry, I ordered a latte,” she said. The barista apologised and made a new one. He also gave her a free cookie. Li Na sat by the window, did her homework and stayed for two hours.","qs":[["Li Na has lived in Manchester for a year.",1],["She asked a man at the bus stop for directions.",0],["She had to take the first left.",1],["The café is opposite the library.",0],["She ordered a large latte.",1],["She paid by phone.",0],["The barista gave her a free cookie.",0]]},"dict":{"min":8,"items":["Could I have a small latte, please?","Do you have any cakes without nuts?","Is that to have here or to take away?","Go straight on and take the second left.","The café is on the corner, opposite the library.","Excuse me, how do I get to the station?"]},"dlg":{"min":7,"tip":"Read with a partner, then swap. Make your voice go up a little on the polite questions.","lines":[["Barista","Hi! What can I get you?"],["You","Could I have a medium latte with oat milk, please?"],["Barista","Sure. Anything to eat?"],["You","Do you have any muffins?"],["Barista","Yes, blueberry or chocolate."],["You","A blueberry one, please. To take away."],["Barista","That's ¥42. Card or phone?"],["You","Phone, please. Excuse me, how do I get to the museum from here?"],["Barista","Go straight on, turn right at the traffic lights, and it's on your left."],["You","Thanks a lot!"]]},"speak":{"min":12,"tip":"Answer in 2–3 full sentences. Click “model” to compare.","items":[["What do you usually order in a café?","I usually order an iced latte without sugar. Sometimes I also have a slice of cake if I'm hungry."],["Describe your favourite café and where it is.","My favourite café is near my school. It's on the corner, next to a bookshop. It's quiet and the coffee is cheap."],["How do you get from your home to the nearest supermarket?","I go out of my building and turn left. Then I go straight on for five minutes. The supermarket is opposite the bank."],["Tell me about a time you got lost.","Last year I got lost in Shanghai. I asked a woman for directions, and she told me to take the second right. I found my hotel in the end."],["Do you prefer to have here or take away? Why?","I prefer to have here because I like to sit and talk with my friends. But when I'm busy, I take away."]]},"role":{"min":10,"cards":[["At the counter","A: Order two drinks, one for you and one for a friend. Each drink has one change (no sugar, oat milk, extra shot). Pay.","B: Barista. You have no oat milk today. Offer something else. One coffee is ¥30."],["Wrong order","A: You ordered an iced tea without sugar. You got a hot tea with sugar. Complain politely.","B: Barista. Apologise and fix it. Offer a free cookie."],["Lost tourist","A: You are at the station. You need the museum, then a pharmacy. Ask and repeat the directions back.","B: Local. The museum: straight on, second left, on the right. The pharmacy: opposite the museum, next to the bank."]]},"write":{"min":13,"tasks":[["Write directions (50–70 words) from your school or office to a café you like. Use first, then, after that.","First, go out of the school and turn right. Go straight on for about three minutes and go past the bank. Then take the second left. After that, cross the road at the traffic lights. The café is on the corner, opposite the park. It has a green door. You can't miss it!"],["Write a short message (40–60 words) to a friend: invite them to a café and say what you want to order for them.","Hi Mei! Are you free on Saturday at 3? Let's meet at Blue Cup Café. It's next to the cinema on Park Road. I'll get there first and order for us. Would you like a latte or some tea? They have great cheesecake too. See you there!"]]}},"vars":[["Design your own café","Project · 20 min","Groups invent a café: name, 8 menu items with prices, and one special drink. Then they open for business and other groups come to order.",["Welcome to Panda Café! What can I get you?","Our special today is mango iced tea.","Could I have it without ice?"]],["Treasure hunt map","Game · 15 min","Hide five 'treasure' stickers on a town map. A gives directions from START; B draws the route. If B finds the treasure, they keep it.",["Go straight on and take the first right.","Go past the library.","It's between the pharmacy and the bank."]],["Phone directions","Listening · 10 min","Students sit back to back, like a phone call. One is lost, the other gives directions. They can't point, so they must use words and check back.",["Where are you now? What can you see?","So I turn left at the bank, right?","Yes, that's right. Then go straight on."]],["Coffee survey","Speaking · 15 min","Students write three questions about café habits, ask five classmates, and report the results with numbers.",["How often do you go to a café?","Do you prefer tea or coffee?","Three students prefer to take away."]]]}};
+const out=document.getElementById("out");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const PYN={"早餐":"zǎocān","午餐":"wǔcān","晚餐":"wǎncān","零食":"língshí","甜点":"tiándiǎn","菜单":"càidān","账单":"zhàngdān","服务员":"fúwùyuán",
+"米饭":"mǐfàn","面条":"miàntiáo","饺子":"jiǎozi","面包":"miànbāo","鸡蛋":"jīdàn","鸡肉":"jīròu","牛肉":"niúròu","猪肉":"zhūròu","鱼":"yú","虾":"xiā","豆腐":"dòufu","奶酪":"nǎilào","汤":"tāng","沙拉":"shālā","三明治":"sānmíngzhì","蔬菜":"shūcài","土豆":"tǔdòu","西红柿":"xīhóngshì","洋葱":"yángcōng","蘑菇":"mógu","苹果":"píngguǒ","香蕉":"xiāngjiāo","葡萄":"pútao","西瓜":"xīguā",
+"水":"shuǐ","茶":"chá","咖啡":"kāfēi","牛奶":"niúnǎi","果汁":"guǒzhī","豆浆":"dòujiāng","奶茶":"nǎichá","可乐":"kělè",
+"甜的":"tián de","咸的":"xián de","酸的":"suān de","辣的":"là de","苦的":"kǔ de","美味的":"měiwèi de","新鲜的":"xīnxiān de","热的 / 冷的":"rè de / lěng de","饿的":"è de","渴的":"kě de","饱的":"bǎo de","健康的":"jiànkāng de",
+"一碗":"yì wǎn","一杯（热饮）":"yì bēi (rèyǐn)","一杯（冷饮）":"yì bēi (lěngyǐn)","一瓶":"yì píng","一片":"yí piàn","一块":"yí kuài","一盘":"yì pán","一公斤":"yì gōngjīn",
+"做饭":"zuòfàn","切":"qiē","煮":"zhǔ","炒 / 煎":"chǎo / jiān","搅拌":"jiǎobàn","洗":"xǐ","点菜":"diǎncài","分享":"fēnxiǎng",
+"酸":"suān","饱":"bǎo","虽然…但是":"suīrán… dànshì",
+"衬衫":"chènshān","T恤":"T xù","夹克":"jiákè","大衣":"dàyī","牛仔裤":"niúzǎikù","裤子":"kùzi","裙子":"qúnzi","连衣裙":"liányīqún","毛衣":"máoyī","鞋":"xié","运动鞋":"yùndòngxié","袜子":"wàzi",
+"帽子":"màozi","围巾":"wéijīn","包":"bāo","皮带":"pídài","钱包":"qiánbāo","雨伞":"yǔsǎn",
+"超市":"chāoshì","购物中心":"gòuwù zhōngxīn","市场":"shìchǎng","试衣间":"shìyījiān","收银台":"shōuyíntái","网店":"wǎngdiàn",
+"便宜的":"piányi de","贵的":"guì de","紧的":"jǐn de","宽松的":"kuānsōng de","舒服的":"shūfu de","时尚的":"shíshàng de","二手的":"èrshǒu de","全新的":"quánxīn de","小 / 中 / 大号":"xiǎo / zhōng / dà hào","颜色":"yánsè",
+"价格":"jiàgé","现金":"xiànjīn","银行卡":"yínhángkǎ","找零":"zhǎolíng","收据":"shōujù","折扣":"zhékòu","打折中":"dǎzhé zhōng","退款":"tuìkuǎn","送货":"sònghuò","花费":"huāfèi","花（钱）":"huā (qián)","省（钱）":"shěng (qián)",
+"试穿":"shìchuān","合身":"héshēn","适合（好看）":"shìhé (hǎokàn)","随便看看":"suíbiàn kànkan","换货":"huànhuò","退回":"tuìhuí","缺货":"quēhuò","还要别的吗？":"hái yào bié de ma?"};
+const addPy=s=>esc(s).replace(/[一-鿿（）…]+/g,m=>PYN[m]?`${m} <i class="pyi">${PYN[m]}</i>`:m);
+let cur="a2",view="plan";
+function say(t){try{const u=new SpeechSynthesisUtterance(t.replace(/ \/ .*/,"")); u.lang="en-GB"; u.rate=.85; speechSynthesis.cancel(); speechSynthesis.speak(u)}catch(e){}}
+function plan(d){
   const bar=d.st.map(s=>`<span style="flex:${s[1]-s[0]}" title="${s[2]}">${s[2]}</span>`).join("");
-  const st=d.st.map(s=>`<li class="stage${s[5]?" zhs":""}"><div class="time">${s[0]}–${s[1]}<small>${s[1]-s[0]} min</small></div><div><h3>${s[2]}</h3><p>${esc(s[3])}${s[4]?`<span class="ex">${esc(s[4])}</span>`:""}</p>${s[6]?`<details class="why" open><summary>Why this grammar?</summary><ul>${s[6].map(r=>`<li><b>${esc(r[0])}</b><br>${esc(r[1])}<span class="wz" lang="zh-CN">${r[2]}</span></li>`).join("")}</ul></details>`:""}</div>${s[5]?`<div class="zh" lang="zh-CN"><b>中文</b>${s[5]}</div>`:""}</li>`).join("");
-  const w=d.w.map(x=>`<li><b>${esc(x[0])}</b>${x[1]?`: <span class="wrong">${esc(x[1])}</span> → ${esc(x[2])}`:x[2]?`: ${esc(x[2])}`:""}${x[3]?`<span class="wz" lang="zh-CN">${x[3]}</span>`:""}</li>`).join("");
-  out.innerHTML=`<section class="lvl"><div class="head"><span class="badge">${d.name} · ${d.st.at(-1)[1]} min</span><h2 style="font-size:1.8rem">${d.title}</h2></div>
-  <div class="meta"><div><b>Goal</b>${d.goal}</div><div><b>Materials</b>${d.mat}</div></div>
+  const st=d.st.map(s=>`<li class="stage${s[5]?" zhs":""}"><div class="time">${s[0]}–${s[1]}<small>${s[1]-s[0]} min</small></div><div><h3>${s[2]}</h3><p>${esc(s[3])}${s[4]?`<span class="ex">${esc(s[4])}</span>`:""}</p>${s[6]?`<details class="gwhy" open><summary>Why this grammar?</summary><ul>${s[6].map(r=>`<li><b>${esc(r[0])}</b><br>${esc(r[1])}<span class="wz" lang="zh-CN">${esc(r[2])}</span></li>`).join("")}</ul></details>`:""}</div>${s[5]?`<div class="zhn" lang="zh-CN"><b>中文</b>${s[5]}</div>`:""}</li>`).join("");
+  const w=d.w.map(x=>`<li><b>${addPy(x[0])}</b>${x[1]?`: <span class="wrong">${esc(x[1])}</span> → ${esc(x[2])}`:x[2]?`: ${esc(x[2])}`:""}${x[3]?`<span class="wz" lang="zh-CN">${esc(x[3])}</span>`:""}</li>`).join("");
+  return `<div class="meta"><div><b>Goal</b>${d.goal}</div><div><b>Materials</b>${d.mat}</div></div>
   <div class="bar" aria-hidden="true">${bar}</div><ol class="stages">${st}</ol>
-  <div class="watch"><h2>Watch for</h2><ul>${w}</ul></div></section>`;
+  <div class="watch"><h2>Watch for</h2><ul>${w}</ul></div>`;
 }
-tabs.forEach(t=>t.onclick=()=>{location.hash=t.dataset.l});
-addEventListener("hashchange",()=>show(location.hash.slice(1)));
-show(location.hash.slice(1));
+function vocab(d){
+  const n=d.vocab.reduce((a,c)=>a+c[1].length,0);
+  return `<div class="sec"><h2>Vocabulary bank · ${n} words</h2>
+  <p class="hint">The Chinese and pinyin sit beside each English word. Click a card to hear the English and see an example sentence. To self-test, hide the Chinese.</p>
+  <div class="vtools"><button class="chip" data-act="all">Show all examples</button><button class="chip" data-act="none">Hide examples</button><button class="chip" data-act="zh" aria-pressed="false">Hide Chinese</button><button class="chip" data-act="shuffle">Shuffle</button></div>
+  <div id="vb">${d.vocab.map(([cat,ws])=>`<div class="cat">${cat}</div><div class="grid">${ws.map(w=>`<button class="vc" data-say="${esc(w[0])}"><span class="en">${esc(w[0])}</span><span class="zh">${esc(w[1])}<span class="pyn">${esc(w[3]||PYN[w[1]]||"")}</span></span><span class="eg">${esc(w[2])}</span><span class="tap">tap to hear + example</span></button>`).join("")}</div>`).join("")}</div></div>`;
+}
+function quiz(d){
+  return `<div class="sec"><h2>Quiz · ${d.quiz.length} questions</h2><p class="hint">Click an answer. Correct answers turn green and show why.</p>
+  ${d.quiz.map((q,i)=>`<div class="q" data-a="${q[2]}"><p><span class="n">${i+1}.</span>${esc(q[0])}</p><div class="opts">${q[1].map((o,j)=>`<button class="opt" data-j="${j}">${esc(o)}</button>`).join("")}</div><div class="why" hidden>${addPy(q[3])}</div></div>`).join("")}
+  <div class="score"><span id="sc">Score: 0 / ${d.quiz.length}</span><button class="btn" data-act="reset">Try again</button></div></div>`;
+}
+const norm=s=>s.toLowerCase().replace(/[’']/g,"'").replace(/[.,!?]/g,"").replace(/\s+/g," ").trim();
+const mix=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
+function exer(d){
+  const n=d.ex.reduce((a,e)=>a+e.items.length,0);
+  return `<div class="sec"><h2>Exercises · ${d.ex.length} sets, ${n} items</h2><p class="hint">Type or click your answers, then press Check to see the reason for each answer. “Show answers” fills in anything still wrong.</p>
+  ${d.ex.map((e,i)=>{let b="";
+    if(e.t==="gap")b=`<ol>${e.items.map(([s,a,r])=>`<li>${esc(s).replace("___",`<input data-a="${esc(a)}" aria-label="answer">`)}<span class="fb"></span>${r?`<span class="rs" hidden>${esc(r)}</span>`:""}</li>`).join("")}</ol>`;
+    if(e.t==="fix")b=`<ol>${e.items.map(([w,a,r])=>`<li><input class="full" data-a="${esc(a)}" value="${esc(w)}" aria-label="corrected sentence"><span class="fb"></span>${r?`<span class="rs" hidden>${esc(r)}</span>`:""}</li>`).join("")}</ol>`;
+    if(e.t==="order")b=`<ol>${e.items.map(s=>`<li class="ord" data-a="${esc(s)}"><div class="pool">${mix(s.split(" ")).map(w=>`<button class="word" data-w>${esc(w)}</button>`).join("")}</div><div class="ans"></div><span class="fb"></span></li>`).join("")}</ol>`;
+    if(e.t==="match")b=`<div class="mcols"><div>${mix(e.items).map(p=>`<button class="word" data-m="L" data-k="${esc(p[0])}">${esc(p[0])}</button>`).join("")}</div><div>${mix(e.items).map(p=>`<button class="word" data-m="R" data-k="${esc(p[0])}">${esc(p[1])}</button>`).join("")}</div></div><p class="fb" data-mfb></p>`;
+    return `<div class="exs" data-i="${i}" data-t="${e.t}"><h3>${esc(e.h)}</h3>${e.why?`<details class="gwhy" open><summary>Why this grammar?</summary><p>${esc(e.why[0])}<span class="wz" lang="zh-CN">${esc(e.why[1])}</span></p></details>`:""}${e.t==="match"?'<p class="hint">Click a word on the left, then its partner on the right.</p>':e.t==="order"?'<p class="hint">Click the words in order. Click a word in the answer line to send it back.</p>':""}${b}
+    ${e.t!=="match"?`<div class="row"><button class="btn" data-act="check">Check</button><button class="btn ghost" data-act="show">Show answers</button></div>`:""}</div>`}).join("")}</div>`;
+}
+function checkSet(box,reveal){
+  let ok=0,tot=0;
+  if(box.dataset.t==="order"){box.querySelectorAll(".ord").forEach(li=>{tot++;const ans=li.querySelector(".ans"),fb=li.querySelector(".fb");
+    if(reveal&&norm(ans.textContent)!==norm(li.dataset.a)){ans.innerHTML=li.dataset.a.split(" ").map(w=>`<button class="word" data-w>${esc(w)}</button>`).join("");li.querySelector(".pool").innerHTML=""}
+    const words=[...ans.children].map(c=>c.textContent).join(" "),r=norm(words)===norm(li.dataset.a);if(r)ok++;
+    ans.className="ans "+(r?"ok":"x");fb.className="fb "+(r?"ok":"x");fb.textContent=r?"✓":"✗ try again"})}
+  else box.querySelectorAll("input").forEach(inp=>{tot++;const alts=inp.dataset.a.split("|"),fb=inp.nextElementSibling;
+    if(reveal&&!alts.some(a=>norm(a)===norm(inp.value)))inp.value=alts[0];
+    const r=alts.some(a=>norm(a)===norm(inp.value));if(r)ok++;inp.className=(inp.classList.contains("full")?"full ":"")+(r?"ok":"x");
+    if(fb&&fb.classList.contains("fb")){fb.className="fb "+(r?"ok":"x");fb.textContent=r?"✓":"✗"}});
+  box.querySelectorAll(".rs").forEach(x=>x.hidden=false);let s=box.querySelector(".row .fb");if(!s){s=document.createElement("span");s.className="fb";box.querySelector(".row").appendChild(s)}
+  s.textContent=`${ok} / ${tot} correct`;s.className="fb "+(ok===tot?"ok":"x");
+}
+function prac(d){
+  const p=d.pr,tot=p.read.min+p.dict.min+p.dlg.min+p.speak.min+p.role.min+p.write.min;
+  const H=(n,t,m)=>`<h3>${n}. ${t}<small>${m} min</small></h3>`;
+  return `<div class="sec"><h2>Practice session · ${tot} minutes</h2><p class="hint">Work top to bottom for about an hour: reading, listening, reading aloud, speaking, role-play and writing. Start the timer to keep pace.</p>
+  <div class="row" style="margin-bottom:14px"><button class="btn" data-act="timer">Start 60-min timer</button><span class="timer" id="tm">60:00</span></div>
+  <div class="pstep">${H(1,"Reading: "+esc(p.read.title),p.read.min)}<div class="passage">${esc(p.read.text)}</div><p class="hint">True or false?</p>
+   ${p.read.qs.map((q,i)=>`<div class="q" data-a="${q[1]}"><p><span class="n">${i+1}.</span>${esc(q[0])}</p><div class="opts"><button class="opt" data-j="0">True</button><button class="opt" data-j="1">False</button></div></div>`).join("")}</div>
+  <div class="pstep exs" data-t="gap">${H(2,"Listening dictation",p.dict.min)}<p class="hint">Press ▶ to hear a sentence (press again to repeat), type exactly what you hear, then Check.</p>
+   <ol>${p.dict.items.map(s=>`<li><button class="play" data-say="${esc(s)}">▶</button><input class="full" data-a="${esc(s)}" aria-label="dictation"><span class="fb"></span></li>`).join("")}</ol>
+   <div class="row"><button class="btn" data-act="check">Check</button><button class="btn ghost" data-act="show">Show answers</button></div></div>
+  <div class="pstep">${H(3,"Read aloud",p.dlg.min)}<p class="hint">${esc(p.dlg.tip)} Click ▶ to hear a line first.</p>
+   <div class="dlg">${p.dlg.lines.map(l=>`<p><button class="play" data-say="${esc(l[1])}">▶</button><b>${esc(l[0])}:</b> ${esc(l[1])}</p>`).join("")}</div></div>
+  <div class="pstep">${H(4,"Speaking questions",p.speak.min)}<p class="hint">${esc(p.speak.tip)}</p>
+   <ol class="prompts">${p.speak.items.map(s=>`<li>${esc(s[0])} <button class="play" data-model>model</button><span class="model" hidden>${esc(s[1])}</span></li>`).join("")}</ol></div>
+  <div class="pstep">${H(5,"Role-play cards",p.role.min)}<p class="hint">Teacher plays B, student plays A. Then swap.</p>
+   ${p.role.cards.map(c=>`<div class="card-box" style="margin-top:8px"><b>${esc(c[0])}</b><p style="margin:4px 0">${esc(c[1])}</p><p style="margin:0;color:var(--muted)">${esc(c[2])}</p></div>`).join("")}</div>
+  <div class="pstep">${H(6,"Writing",p.write.min)}
+   ${p.write.tasks.map(t=>`<div style="margin-top:10px"><b>${esc(t[0])}</b><textarea aria-label="writing"></textarea><div class="row" style="margin-top:4px"><span class="wc">0 words</span><button class="play" data-model>model answer</button></div><span class="model" hidden>${esc(t[1])}</span></div>`).join("")}</div></div>`;
+}
+let tmr=null;
+out.addEventListener("input",e=>{if(e.target.tagName==="TEXTAREA"){const n=(e.target.value.match(/\S+/g)||[]).length;e.target.nextElementSibling.querySelector(".wc").textContent=n+" words"}});
+function vars(d){
+  return `<div class="sec var"><h2>New variations</h2><p class="hint">Swap any of these in for the Practice or Speaking stage, or use them in a follow-up class.</p>
+  ${d.vars.map(v=>`<details><summary>${esc(v[0])}<small>${esc(v[1])}</small></summary><p>${esc(v[2])}</p><ul>${v[3].map(x=>`<li><i>${esc(x)}</i></li>`).join("")}</ul></details>`).join("")}</div>`;
+}
+const VIEWS=[["plan","Lesson plan"],["vocab","Vocabulary"],["exer","Exercises"],["prac","Practice (1 hr)"],["quiz","Quiz"],["vars","Variations"]];
+const tabs=[...document.querySelectorAll(".tab")];
+function show(){
+  const [k,v]=location.hash.slice(1).split("-");
+  const lvl=L[k]?k:"a2"; if(lvl!==cur)view="plan"; cur=lvl; const d=L[cur];
+  const views=d.vocab?VIEWS:[VIEWS[0]];
+  if(views.some(x=>x[0]===v))view=v; if(!views.some(x=>x[0]===view))view="plan";
+  document.documentElement.style.setProperty("--accent",`var(${d.c})`);
+  tabs.forEach(t=>t.setAttribute("aria-selected",t.dataset.l===cur));
+  if(tmr){clearInterval(tmr);tmr=null}
+  const body={plan,vocab,exer,prac,quiz,vars}[view](d);
+  out.innerHTML=`<section class="lvl"><div class="head"><span class="badge">${d.name} · ${d.st.at(-1)[1]} min</span><h2 style="font-size:1.8rem">${d.title}</h2></div>
+  ${views.length>1?`<div class="lay"><div class="sub-tabs" role="tablist" aria-label="Sections">${views.map(x=>`<button class="stab" role="tab" data-v="${x[0]}" aria-selected="${x[0]===view}">${x[1]}</button>`).join("")}</div><div class="body">${body}</div></div>`:body}</section>`;
+}
+out.addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b)return;
+  if(b.dataset.v){location.hash=cur+"-"+b.dataset.v;return}
+  if(b.classList.contains("vc")){b.classList.toggle("open"); if(b.classList.contains("open"))say(b.dataset.say);return}
+  if(b.hasAttribute("data-model")){const host=b.closest("li")||b.closest(".row").parentElement,m=host&&host.querySelector(".model");if(m)m.hidden=!m.hidden;return}
+  if(b.dataset.act==="zh"){const on=document.getElementById("vb").classList.toggle("nozh");b.setAttribute("aria-pressed",on);return}
+  if(b.classList.contains("play")){say(b.dataset.say);return}
+  if(b.dataset.act==="timer"){if(tmr){clearInterval(tmr);tmr=null;b.textContent="Resume timer";return}
+    const el=document.getElementById("tm");let [m,s]=el.textContent.split(":").map(Number),t=m*60+s;b.textContent="Pause timer";
+    tmr=setInterval(()=>{t=Math.max(0,t-1);el.textContent=`${String(Math.floor(t/60)).padStart(2,"0")}:${String(t%60).padStart(2,"0")}`;if(!t){clearInterval(tmr);tmr=null;el.textContent="Time's up!"}},1000);return}
+  const box=b.closest(".exs");
+  if(box&&(b.dataset.act==="check"||b.dataset.act==="show")){checkSet(box,b.dataset.act==="show");return}
+  if(b.hasAttribute("data-w")){const li=b.closest(".ord");(b.parentElement.classList.contains("pool")?li.querySelector(".ans"):li.querySelector(".pool")).appendChild(b);li.querySelector(".ans").className="ans";li.querySelector(".fb").textContent="";return}
+  if(b.dataset.m&&!b.classList.contains("done")){
+    const fb=box.querySelector("[data-mfb]");
+    if(b.dataset.m==="L"){box.querySelectorAll('[data-m="L"]').forEach(x=>x.classList.remove("sel"));b.classList.add("sel");return}
+    const l=box.querySelector('[data-m="L"].sel');if(!l){fb.textContent="Pick a word on the left first.";fb.className="fb";return}
+    if(l.dataset.k===b.dataset.k){l.className="word done";b.className="word done";l.disabled=b.disabled=true;
+      const left=box.querySelectorAll('[data-m="L"]:not(.done)').length;fb.className="fb ok";fb.textContent=left?"✓ Correct!":"✓ All matched!"}
+    else{b.classList.add("bad");setTimeout(()=>b.classList.remove("bad"),600);fb.className="fb x";fb.textContent="✗ Not a pair, try again."}
+    return}
+  const a=b.dataset.act;
+  if(a==="all")out.querySelectorAll(".vc").forEach(c=>c.classList.add("open"));
+  if(a==="none")out.querySelectorAll(".vc").forEach(c=>c.classList.remove("open"));
+  if(a==="shuffle")out.querySelectorAll(".grid").forEach(g=>{[...g.children].sort(()=>Math.random()-.5).forEach(c=>g.appendChild(c))});
+  if(a==="reset")show();
+  if(b.classList.contains("opt")){
+    const q=b.closest(".q"),ans=+q.dataset.a,j=+b.dataset.j;
+    if(q.dataset.done)return;
+    if(j===ans){b.classList.add("right");q.dataset.done=q.dataset.tries?"late":"1";const wy=q.querySelector(".why");if(wy)wy.hidden=false;q.querySelectorAll(".opt").forEach(o=>o.disabled=true)}
+    else{b.classList.add("no");b.disabled=true;q.dataset.tries=1}
+    const s=[...out.querySelectorAll('.q[data-done="1"]')].length;
+    const sc=document.getElementById("sc"); if(sc)sc.textContent=`Score: ${s} / ${out.querySelectorAll(".q").length} (first try)`;
+  }
+});
+addEventListener("hashchange",show);
+show();
 </script>
+</body>
+</html>
